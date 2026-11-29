@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7f9; color: #1e2a3a; line-height: 1.5; padding: 16px; }
+.container { max-width: 800px; margin: 0 auto; }
+.card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+h1, h2 { font-weight: 600; margin-bottom: 12px; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+input, textarea, select, button { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 12px; }
+button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: 500; }
+button:hover { background: #1557b0; }
+button.secondary { background: #e8eaed; color: #1e2a3a; }
+button.danger { background: #d93025; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.ticket-list { list-style: none; }
+.ticket-item { padding: 12px; border: 1px solid #e8eaed; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+.ticket-item.active { border-color: #1a73e8; background: #e8f0fe; }
+.ticket-item .status { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+.status.open { color: #188038; }
+.status.closed { color: #d93025; }
+.chat-box { height: 300px; overflow-y: auto; border: 1px solid #e8eaed; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fafbfc; }
+.message { margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; max-width: 80%; }
+.message.client { background: #e8f0fe; align-self: flex-end; margin-left: auto; }
+.message.admin { background: #f1f3f4; }
+.message .meta { font-size: 0.7rem; color: #5f6368; margin-bottom: 2px; }
+.stars { display: flex; gap: 4px; font-size: 1.8rem; cursor: pointer; margin-bottom: 8px; }
+.star { color: #dadce0; transition: color 0.15s; }
+.star.selected { color: #f9ab00; }
+.review-item { border-left: 3px solid #1a73e8; padding-left: 12px; margin-bottom: 12px; }
+.review-item .rating { color: #f9ab00; font-weight: 600; }
+@media (max-width: 600px) { .container { padding: 0; } .card { padding: 16px; } }

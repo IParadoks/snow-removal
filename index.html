@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Уборка снега — заявка</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>❄️ Уборка снега</h1>
+
+    <!-- Форма создания тикета -->
+    <div class="card" id="create-ticket-section">
+      <h2>Новая заявка</h2>
+      <form id="ticket-form">
+        <input type="text" id="service" placeholder="Что нужно убрать? (машина, территория)" required>
+        <input type="text" id="address" placeholder="Адрес" required>
+        <textarea id="details" placeholder="Детали (марка машины, площадь участка и т.п.)" rows="3"></textarea>
+        <button type="submit">Создать заявку</button>
+      </form>
+    </div>
+
+    <!-- Список тикетов -->
+    <div class="card" id="ticket-list-section" style="display:none;">
+      <h2>Мои заявки</h2>
+      <ul class="ticket-list" id="ticket-list"></ul>
+    </div>
+
+    <!-- Чат и отзыв -->
+    <div class="card" id="ticket-detail-section" style="display:none;">
+      <h2 id="ticket-title">Заявка</h2>
+      <p id="ticket-status"></p>
+
+      <div class="chat-box" id="chat-box"></div>
+      <form id="chat-form">
+        <input type="text" id="chat-input" placeholder="Написать сообщение..." autocomplete="off" required>
+        <button type="submit">Отправить</button>
+      </form>
+
+      <!-- Блок отзыва (появляется после закрытия) -->
+      <div id="review-section" style="display:none;">
+        <h2>Оцените работу</h2>
+        <div class="stars" id="star-rating">
+          <span class="star" data-value="1">★</span>
+          <span class="star" data-value="2">★</span>
+          <span class="star" data-value="3">★</span>
+          <span class="star" data-value="4">★</span>
+          <span class="star" data-value="5">★</span>
+        </div>
+        <textarea id="review-comment" placeholder="Комментарий (необязательно)" rows="2"></textarea>
+        <button id="submit-review" disabled>Отправить отзыв</button>
+        <p id="review-done" style="display:none; color:#188038;">Спасибо! Ваш отзыв учтён.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (v9, модульный) -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — Уборка снега</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🛠 Админ-панель</h1>
+
+    <div class="card">
+      <h2>Все заявки</h2>
+      <ul class="ticket-list" id="admin-ticket-list"></ul>
+    </div>
+
+    <div class="card" id="admin-chat-section" style="display:none;">
+      <h2 id="admin-ticket-title"></h2>
+      <p id="admin-ticket-info"></p>
+      <button id="close-ticket-btn" class="danger">Закрыть заявку</button>
+
+      <div class="chat-box" id="admin-chat-box"></div>
+      <form id="admin-chat-form">
+        <input type="text" id="admin-chat-input" placeholder="Ответить клиенту..." autocomplete="off" required>
+        <button type="submit">Отправить</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Все отзывы</h2>
+      <div id="all-reviews"></div>
+    </div>
+  </div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
