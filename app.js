@@ -18,38 +18,28 @@ async function initAuth() {
   loadTickets();
 }
 
-initAuth();
+async function initAuth() {
+  // 1. Проверяем, есть ли уже сохранённая сессия
+  const { data: { session } } = await supabaseClient.auth.getSession();
 
-// --- Создание тикета ---
-document.getElementById('ticket-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!currentUser) return;
-
-  const service = document.getElementById('service').value.trim();
-  const address = document.getElementById('address').value.trim();
-  const details = document.getElementById('details').value.trim();
-  if (!service || !address) return;
-
-  const { data, error } = await supabaseClient
-    .from('tickets')
-    .insert({
-      client_id: currentUser.id,
-      service,
-      address,
-      details,
-      status: 'open'
-    })
-    .select()
-    .single();
-
-  if (error) {
-    alert('Ошибка создания заявки: ' + error.message);
-    return;
+  if (session && session.user) {
+    // Сессия есть — используем существующего пользователя
+    currentUser = session.user;
+    console.log('Используем существующего пользователя:', currentUser.id);
+  } else {
+    // Сессии нет — создаём нового анонимного пользователя
+    const { data, error } = await supabaseClient.auth.signInAnonymously();
+    if (error) {
+      console.error('Ошибка анонимного входа:', error);
+      return;
+    }
+    currentUser = data.user;
+    console.log('Создан новый пользователь:', currentUser.id);
   }
 
-  document.getElementById('ticket-form').reset();
-  openTicket(data.id);
-});
+  // Дальше — загрузка тикетов и т.д.
+  loadTickets();
+}
 
 // --- Загрузка списка тикетов ---
 async function loadTickets() {
