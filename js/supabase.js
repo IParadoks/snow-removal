@@ -13,27 +13,32 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
  * Initialize auth and return user ID (string) or null on failure
  * Handles INITIAL_SESSION event and anonymous sign-in fallback
  */
-export async function initAuth() {
-  return new Promise((resolve) => {
+let authPromise = null;
+
+export function initAuth() {
+  if (authPromise) return authPromise;
+
+  authPromise = new Promise((resolve) => {
     let resolved = false;
     sb.auth.onAuthStateChange(async (event, session) => {
       if (event !== 'INITIAL_SESSION' || resolved) return;
       resolved = true;
-      
+
       if (session?.user?.id) {
-        // Existing session (restored from localStorage)
         return resolve(session.user.id);
       }
-      
-      // No session → create anonymous
+
       const { data, error } = await sb.auth.signInAnonymously();
       if (error) {
         console.error('[auth] anonymous sign-in failed:', error);
+        authPromise = null; // дать шанс на повторную попытку
         return resolve(null);
       }
       resolve(data.user.id);
     });
   });
+
+  return authPromise;
 }
 
 /**
