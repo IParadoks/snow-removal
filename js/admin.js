@@ -1,4 +1,4 @@
-import { sb, escapeHtml } from './supabase.js';
+import { sb, escapeHtml, initAuth } from './supabase.js';
 
 let userId = null;
 let tickets = [];
@@ -43,17 +43,33 @@ async function showAdmin() {
   const email = document.getElementById('adminEmail').value.trim();
   const password = document.getElementById('adminPassword').value;
   if (!email || !password) {
-    document.getElementById('gateError').textContent = 'Введите email и пароль администратора.';
+    document.getElementById('gateError').textContent = 'Введите логин и пароль.';
     gateButton.disabled = false; gateButton.textContent = 'Войти'; adminInitStarted = false; return;
   }
-  const { data: authData, error: authError } = await sb.auth.signInWithPassword({ email, password });
-  userId = authData?.user?.id || null;
-  if (!userId || authError) {
-    document.getElementById('gateError').textContent = authError?.message || 'Не удалось войти. Проверьте email и пароль.';
-    gateButton.disabled = false;
-    gateButton.textContent = 'Войти';
-    adminInitStarted = false;
-    return;
+
+  if (email === 'admin@$') {
+    // Anonymous Supabase session identifies this browser. The shared code is
+    // checked inside Postgres (Vault), never shipped in public JavaScript.
+    userId = await initAuth();
+    if (!userId) {
+      document.getElementById('gateError').textContent = 'Не удалось создать сессию. Включите Anonymous Sign-Ins в Supabase.';
+      gateButton.disabled = false; gateButton.textContent = 'Войти'; adminInitStarted = false; return;
+    }
+    const { error: accessError } = await sb.rpc('claim_admin_access', { p_code: password });
+    if (accessError) {
+      document.getElementById('gateError').textContent = 'Неверный код или не настроен серверный доступ администратора.';
+      gateButton.disabled = false; gateButton.textContent = 'Войти'; adminInitStarted = false; return;
+    }
+  } else {
+    const { data: authData, error: authError } = await sb.auth.signInWithPassword({ email, password });
+    userId = authData?.user?.id || null;
+    if (!userId || authError) {
+      document.getElementById('gateError').textContent = authError?.message || 'Не удалось войти. Проверьте email и пароль.';
+      gateButton.disabled = false;
+      gateButton.textContent = 'Войти';
+      adminInitStarted = false;
+      return;
+    }
   }
 
   // Mandatory is_admin check
