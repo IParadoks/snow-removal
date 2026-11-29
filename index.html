@@ -3,75 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Уборка снега — оставить заявку</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Уборка снега в Казани — быстро и недорого</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <h1>❄️ Уборка снега</h1>
-    <p>Быстро и качественно. Оставляйте заявку — мы свяжемся с вами.</p>
-    <a href="admin.html" class="admin-link">⚙ Панель администратора</a>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo">❄️ СнегКазань</a>
+      <nav class="nav">
+        <a href="#services">Услуги</a>
+        <a href="#order">Оставить заявку</a>
+        <a href="profile.html">Кабинет</a>
+        <a href="tel:+79600877556" class="phone-btn">📞 +7 960 087-75-56</a>
+      </nav>
+      <button class="burger" aria-label="Меню">☰</button>
+    </div>
   </header>
 
-  <div class="container">
-    <!-- Создание заявки -->
-    <div class="card" id="create-ticket-section">
-      <h2>📝 Новая заявка</h2>
-      <form id="ticket-form">
-        <input type="text" id="service" placeholder="Что нужно убрать? (машина, территория, крыша…)" required>
-        <input type="text" id="address" placeholder="Адрес" required>
-        <textarea id="details" placeholder="Детали: марка машины, площадь участка, особые пожелания…" rows="3"></textarea>
-        <button type="submit">Отправить заявку ✉</button>
-      </form>
-    </div>
-
-    <!-- Список заявок клиента -->
-    <div class="card" id="ticket-list-section" style="display:none;">
-      <h2>📋 Мои заявки</h2>
-      <ul class="ticket-list" id="ticket-list"></ul>
-      <button class="secondary back-btn" id="back-to-create" style="display:none;">← Вернуться к созданию</button>
-    </div>
-
-    <!-- Детали заявки + чат + отзыв -->
-    <div class="card" id="ticket-detail-section" style="display:none;">
-      <button class="back-btn" id="back-to-list">← К списку заявок</button>
-      <h2 id="ticket-title">Заявка</h2>
-      <p id="ticket-status"></p>
-
-      <div class="chat-box" id="chat-box">
-        <div class="loading"><div class="spinner"></div></div>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero__title">Уборка снега в&nbsp;Казани</h1>
+      <p class="hero__subtitle">Парковки, дворы, крыши&nbsp;— быстро, аккуратно, с&nbsp;гарантией результата</p>
+      <div class="hero__actions">
+        <a href="#order" class="btn btn--primary">Оставить заявку</a>
+        <a href="#services" class="btn btn--outline">Наши услуги</a>
       </div>
-      <form id="chat-form">
-        <input type="text" id="chat-input" placeholder="Написать сообщение…" autocomplete="off" required>
-        <button type="submit">Отправить</button>
-      </form>
+      <div class="hero__contacts">
+        <span>📞 <a href="tel:+79600877556">+7 960 087-75-56</a></span>
+        <span>✈️ <a href="https://t.me/ysernamee" target="_blank">@ysernamee</a></span>
+      </div>
+    </div>
+  </section>
 
-      <!-- Блок отзыва -->
-      <div id="review-section" style="display:none;">
-        <hr style="margin: 20px 0; border: none; border-top: 1px solid #e8eaed;">
-        <h2>⭐ Оцените нашу работу</h2>
-        <div class="stars" id="star-rating">
-          <span class="star" data-value="1">★</span>
-          <span class="star" data-value="2">★</span>
-          <span class="star" data-value="3">★</span>
-          <span class="star" data-value="4">★</span>
-          <span class="star" data-value="5">★</span>
+  <!-- Services -->
+  <section id="services" class="section services">
+    <div class="container">
+      <h2 class="section__title">Что мы убираем</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card__icon">🚗</div>
+          <h3 class="card__title">Парковки</h3>
+          <p class="card__text">Освободим парковочные места для ваших автомобилей. Работаем с&nbsp;ТСЖ и&nbsp;частными парковками.</p>
         </div>
-        <textarea id="review-comment" placeholder="Комментарий (необязательно)…" rows="2"></textarea>
-        <button id="submit-review" disabled>Отправить отзыв</button>
-        <p id="review-done" style="display:none; color:#137333; font-weight:600; margin-top:8px;">✅ Спасибо! Ваш отзыв учтён.</p>
+        <div class="card">
+          <div class="card__icon">🏘️</div>
+          <h3 class="card__title">Дворы</h3>
+          <p class="card__text">Комплексная уборка придомовых территорий: проезды, тротуары, детские площадки.</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">🏠</div>
+          <h3 class="card__title">Крыши</h3>
+          <p class="card__text">Очистка кровли от&nbsp;снега и&nbsp;наледей. Предотвращаем протечки и&nbsp;оползни снега.</p>
+        </div>
+        <div class="card">
+          <div class="card__icon">🚛</div>
+          <h3 class="card__title">Вывоз снега</h3>
+          <p class="card__text">Погрузка и&nbsp;вывоз снежных масс на&nbsp;специальные полигоны города Казани.</p>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const { createClient } = supabase;
-    window.supabaseClient = createClient(
-      'https://iadmoybwetsnoxgacuyp.supabase.co',
-      'sb_publishable_9K-L2NeKlkUNvGzqShCMsQ_cVvQV1bT'
-    );
-  </script>
-  <script type="module" src="app.js"></script>
+  <!-- Why us -->
+  <section class="section why">
+    <div class="container">
+      <h2 class="section__title">Почему выбирают нас</h2>
+      <div class="features">
+        <div class="feature">
+          <div class="feature__num">⚡</div>
+          <strong>Быстрый выезд</strong>
+          <p>Приезжаем в&nbsp;течение 1–2&nbsp;часов после заявки</p>
+        </div>
+        <div class="feature">
+          <div class="feature__num">💰</div>
+          <strong>Честные цены</strong>
+          <p>Фиксированная стоимость без скрытых доплат</p>
+        </div>
+        <div class="feature">
+          <div class="feature__num">🕐</div>
+          <strong>Работаем 24/7</strong>
+          <p>Принимаем заявки круглосуточно, даже ночью</p>
+        </div>
+        <div class="feature">
+          <div class="feature__num">✅</div>
+          <strong>Гарантия</strong>
+          <p>Если не устроит результат&nbsp;— переделаем бесплатно</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order form -->
+  <section id="order" class="section order-section">
+    <div class="container">
+      <h2 class="section__title">Оставить заявку</h2>
+      <form id="orderForm" class="order-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="service">Тип услуги *</label>
+            <select id="service" required>
+              <option value="">Выберите…</option>
+              <option value="parking">Уборка парковки</option>
+              <option value="courtyard">Уборка двора</option>
+              <option value="roof">Очистка крыши</option>
+              <option value="removal">Вывоз снега</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contact">Телефон или Telegram *</label>
+            <input id="contact" type="text" placeholder="+7 … или @username" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="address">Адрес *</label>
+            <input id="address" type="text" placeholder="Улица, дом" required>
+          </div>
+          <div class="form-group">
+            <label for="preferredTime">Когда удобно?</label>
+            <input id="preferredTime" type="text" placeholder="Сегодня / завтра / уточню позже">
+          </div>
+        </div>
+        <div class="form-group full">
+          <label for="details">Детали</label>
+          <textarea id="details" rows="4" placeholder="Опишите объём работ, особые условия…"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--large" id="submitBtn">Отправить заявку</button>
+        <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных</p>
+      </form>
+      <div id="orderSuccess" class="success-msg hidden">
+        ✅ Заявка отправлена! Мы свяжемся с вами в ближайшее время.
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <strong>❄️ СнегКазань</strong>
+        <p>Уборка снега в&nbsp;Казани и&nbsp;пригородах</p>
+      </div>
+      <div>
+        <p><a href="tel:+79600877556">+7 960 087-75-56</a></p>
+        <p><a href="https://t.me/ysernamee" target="_blank">Telegram: @ysernamee</a></p>
+      </div>
+      <p class="copyright">© 2026 СнегКазань</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/index.js"></script>
 </body>
 </html>

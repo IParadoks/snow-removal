@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой кабинет — СнегКазань</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .main-area { flex: 1; padding: 40px 0; }
+    .page-header { background: var(--blue-dark); color: var(--white); padding: 20px 0; }
+    .page-header h1 { font-size: 22px; font-weight: 700; }
+    .page-header p { opacity: .7; font-size: 14px; margin-top: 2px; }
+
+    /* Ticket card */
+    .ticket-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+    .ticket-card__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: var(--gray-100); border-bottom: 1px solid var(--gray-200); }
+    .ticket-id { font-size: 13px; color: var(--gray-400); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 12px; font-weight: 600; }
+    .badge--open      { background: #dbeafe; color: #1d4ed8; }
+    .badge--progress  { background: #fef3c7; color: #92400e; }
+    .badge--closed    { background: #d1fae5; color: #065f46; }
+
+    .service-name { font-weight: 700; font-size: 16px; color: var(--blue-dark); }
+    .ticket-card__body { padding: 16px 20px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--gray-600); margin-bottom: 12px; }
+    .meta-row span strong { color: var(--gray-800); }
+    .details-text { font-size: 14px; color: var(--gray-600); background: var(--gray-100); padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+
+    /* Chat */
+    .chat-area { border-top: 1px solid var(--gray-200); padding: 16px 20px; }
+    .chat-messages { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+    .msg--client { align-self: flex-end; background: var(--blue-accent); color: var(--white); border-bottom-right-radius: 4px; }
+    .msg--admin  { align-self: flex-start; background: var(--gray-100); color: var(--gray-800); border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 11px; opacity: .6; margin-top: 4px; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; }
+
+    /* Review */
+    .review-box { border-top: 1px solid var(--gray-200); padding: 16px 20px; }
+    .stars { display: flex; gap: 4px; margin-bottom: 8px; }
+    .star { font-size: 28px; cursor: pointer; color: var(--gray-200); transition: color .15s; }
+    .star.filled { color: var(--amber); }
+    .review-textarea { width: 100%; border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 14px; resize: vertical; min-height: 70px; }
+    .review-textarea:focus { outline: none; border-color: var(--blue-accent); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--gray-400); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--gray-200); margin-bottom: 24px; }
+    .tab-btn { padding: 10px 20px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--gray-400); border-bottom: 2px solid transparent; margin-bottom: -2px; background: none; border-top: none; border-left: none; border-right: none; transition: all .2s; }
+    .tab-btn.active { color: var(--blue-accent); border-bottom-color: var(--blue-accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo">❄️ СнегКазань</a>
+      <nav class="nav">
+        <a href="index.html">На главную</a>
+      </nav>
+      <button class="burger" aria-label="Меню">☰</button>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <div class="page-header">
+      <div class="container">
+        <h1>Мой кабинет</h1>
+        <p id="userIdDisplay"></p>
+      </div>
+    </div>
+
+    <main class="main-area">
+      <div class="container">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tickets">📋 Заявки</button>
+          <button class="tab-btn" data-tab="review">⭐ Оставить отзыв</button>
+        </div>
+
+        <!-- Tickets tab -->
+        <div id="tab-tickets" class="tab-panel active">
+          <div id="ticketsList"></div>
+        </div>
+
+        <!-- Review tab -->
+        <div id="tab-review" class="tab-panel">
+          <div id="reviewSelectWrap"></div>
+          <div id="reviewFormWrap" class="hidden" style="max-width:520px;">
+            <div class="ticket-card" style="padding:24px;">
+              <h3 id="reviewTicketInfo" style="margin-bottom:12px;color:var(--blue-dark);"></h3>
+              <div class="stars" id="starsRow">
+                <span class="star" data-v="1">★</span>
+                <span class="star" data-v="2">★</span>
+                <span class="star" data-v="3">★</span>
+                <span class="star" data-v="4">★</span>
+                <span class="star" data-v="5">★</span>
+              </div>
+              <textarea id="reviewComment" class="review-textarea" placeholder="Расскажите о вашем опыте…" rows="3"></textarea>
+              <button id="submitReview" class="btn btn--primary" style="margin-top:12px;">Отправить отзыв</button>
+              <p id="reviewMsg" class="error-msg" style="margin-top:8px;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/client.js"></script>
+</body>
+</html>

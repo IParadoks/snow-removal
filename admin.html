@@ -3,81 +3,201 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Админ-панель — Уборка снега</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Админка — СнегКазань</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: #f8fafc; }
+
+    .gate-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    }
+    .gate-box {
+      background: var(--white); border-radius: var(--radius); padding: 40px; width: 100%; max-width: 360px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3); text-align: center;
+    }
+    .gate-box h2 { margin-bottom: 8px; color: var(--blue-dark); }
+    .gate-box p { color: var(--gray-400); font-size: 14px; margin-bottom: 24px; }
+    .gate-box input { width: 100%; margin-bottom: 12px; }
+    .gate-error { color: var(--red); font-size: 13px; min-height: 20px; }
+
+    /* Admin layout */
+    .admin-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; background: var(--blue-dark); color: var(--white); padding: 24px 0; flex-shrink: 0;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar__brand { font-size: 18px; font-weight: 800; padding: 0 20px 20px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 12px; }
+    .sidebar nav a {
+      display: block; padding: 10px 20px; color: rgba(255,255,255,.65); font-size: 14px; font-weight: 500;
+      transition: all .15s;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { color: var(--white); background: rgba(255,255,255,.1); }
+    .sidebar__footer { margin-top: auto; padding: 20px; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; opacity: .5; }
+
+    .admin-main { flex: 1; padding: 32px; overflow-y: auto; }
+    .admin-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .admin-topbar h1 { font-size: 22px; font-weight: 700; color: var(--blue-dark); }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .stat-card__num { font-size: 32px; font-weight: 800; color: var(--blue-accent); }
+    .stat-card__label { font-size: 13px; color: var(--gray-400); margin-top: 2px; }
+
+    /* Ticket list in admin */
+    .ticket-list { display: flex; flex-direction: column; gap: 12px; }
+    .admin-ticket { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .admin-ticket__head { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--gray-100); cursor: pointer; }
+    .admin-ticket__head:hover { background: var(--blue-light); }
+    .admin-ticket__info { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .admin-ticket__service { font-weight: 700; color: var(--blue-dark); }
+    .admin-ticket__address { font-size: 13px; color: var(--gray-600); }
+    .admin-ticket__time { font-size: 12px; color: var(--gray-400); }
+    .admin-ticket__body { padding: 0 20px; max-height: 0; overflow: hidden; transition: all .25s; }
+    .admin-ticket.open .admin-ticket__body { padding: 16px 20px; max-height: 800px; overflow-y: auto; }
+    .admin-ticket.open .chevron { transform: rotate(180deg); }
+    .chevron { transition: transform .2s; display: inline-block; }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; margin-bottom: 12px; }
+    .detail-grid strong { color: var(--gray-800); }
+    .detail-full { grid-column: 1/-1; }
+    .details-box { background: var(--gray-100); padding: 10px 14px; border-radius: 8px; font-size: 14px; color: var(--gray-600); margin-bottom: 12px; }
+
+    /* Status select */
+    .status-select { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--gray-200); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .status-select:focus { border-color: var(--blue-accent); outline: none; }
+
+    /* Chat in admin */
+    .chat-messages { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { max-width: 85%; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+    .msg--client { align-self: flex-start; background: var(--gray-100); border-bottom-left-radius: 4px; }
+    .msg--admin  { align-self: flex-end; background: var(--blue-accent); color: var(--white); border-bottom-right-radius: 4px; }
+    .msg-meta { font-size: 11px; opacity: .6; margin-top: 3px; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; }
+
+    /* Reviews table */
+    .reviews-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .reviews-table th, .reviews-table td { padding: 12px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--gray-200); }
+    .reviews-table th { background: var(--gray-100); font-weight: 600; color: var(--gray-600); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+    .reviews-table tr:last-child td { border-bottom: none; }
+    .star-display { color: var(--amber); font-size: 16px; }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--gray-400); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+    .filter-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    .filter-bar select, .filter-bar input { padding: 8px 12px; border: 1.5px solid var(--gray-200); border-radius: 8px; font-size: 14px; font-family: inherit; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .admin-main { padding: 16px; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Modal */
+    #reviewEditModal {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #reviewEditModal > div {
+      position: relative;
+      background: white; padding: 24px; border-radius: 12px; width: 90%; max-width: 500px;
+    }
+    .modal-star {
+      font-size: 32px; cursor: pointer; color: #94a3b8; transition: color .15s;
+    }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <h1>🛠 Админ-панель</h1>
-    <p>Управление заявками и отзывами</p>
-    <a href="index.html" class="admin-link">← Вернуться на сайт</a>
-  </header>
 
-  <div class="container">
-    <!-- Статистика -->
-    <div class="stats-row" id="stats-row">
-      <div class="stat-card">
-        <div class="stat-value" id="stat-open">—</div>
-        <div class="stat-label">Открытых</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-closed">—</div>
-        <div class="stat-label">Закрытых</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-reviews">—</div>
-        <div class="stat-label">Отзывов</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-rating">—</div>
-        <div class="stat-label">Средняя оценка</div>
-      </div>
+<!-- Gate screen -->
+<div id="gateScreen" class="gate-screen">
+  <div class="gate-box">
+    <h2>🔒 Вход в админку</h2>
+    <p>Введите пароль для доступа к панели управления</p>
+    <input id="gatePassword" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button id="gateSubmit" class="btn btn--primary btn--full">Войти</button>
+    <p id="gateError" class="gate-error" style="margin-top:12px;"></p>
+    <a href="index.html" style="font-size:13px;color:var(--gray-400);">← На главную</a>
+  </div>
+</div>
+
+<!-- Admin panel (hidden until authenticated) -->
+<div id="adminPanel" class="admin-shell hidden">
+  <aside class="sidebar">
+    <div class="sidebar__brand">❄️ СнегКазань · АДМ</div>
+    <nav>
+      <a href="#" class="active" data-view="tickets">📋 Заявки</a>
+      <a href="#" data-view="reviews">⭐ Отзывы</a>
+    </nav>
+    <div class="sidebar__footer">
+      <p id="adminUid"></p>
+      <button id="logoutBtn" style="background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:13px;margin-top:8px;text-decoration:underline;">Выйти</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1 id="viewTitle">Заявки</h1>
+      <span id="liveIndicator" style="font-size:13px;color:var(--green);">● Онлайн</span>
     </div>
 
-    <!-- Фильтры -->
-    <div class="card">
-      <h2>📋 Все заявки</h2>
+    <!-- Tickets view -->
+    <div id="view-tickets">
+      <div class="stats-row" id="statsRow"></div>
       <div class="filter-bar">
-        <button class="filter-btn active" data-filter="all">Все</button>
-        <button class="filter-btn" data-filter="open">Открытые</button>
-        <button class="filter-btn" data-filter="in-progress">В работе</button>
-        <button class="filter-btn" data-filter="closed">Закрытые</button>
+        <select id="filterStatus">
+          <option value="">Все статусы</option>
+          <option value="open">Новые</option>
+          <option value="in-progress">В работе</option>
+          <option value="closed">Закрытые</option>
+        </select>
+        <select id="filterService">
+          <option value="">Все услуги</option>
+          <option value="parking">Парковки</option>
+          <option value="courtyard">Дворы</option>
+          <option value="roof">Крыши</option>
+          <option value="removal">Вывоз</option>
+        </select>
+        <input type="text" id="filterSearch" placeholder="Поиск по адресу…">
       </div>
-      <ul class="ticket-list" id="admin-ticket-list"></ul>
+      <div id="ticketsList" class="ticket-list"></div>
     </div>
 
-    <!-- Чат с клиентом -->
-    <div class="card" id="admin-chat-section" style="display:none;">
-      <button class="back-btn" id="admin-back-btn">← К списку заявок</button>
-      <h2 id="admin-ticket-title"></h2>
-      <p id="admin-ticket-info"></p>
-      <button id="start-ticket-btn" class="secondary" style="display:none;">▶ Начать работу</button>
-      <button id="close-ticket-btn" class="danger">✓ Закрыть заявку</button>
-
-      <div class="chat-box" id="admin-chat-box">
-        <div class="loading"><div class="spinner"></div></div>
-      </div>
-      <form id="admin-chat-form">
-        <input type="text" id="admin-chat-input" placeholder="Ответить клиенту…" autocomplete="off" required>
-        <button type="submit">Отправить ответ</button>
-      </form>
+    <!-- Reviews view -->
+    <div id="view-reviews" class="hidden">
+      <div id="reviewsContainer"></div>
     </div>
-
-    <!-- Отзывы -->
-    <div class="card">
-      <h2>⭐ Отзывы клиентов</h2>
-      <div id="all-reviews"></div>
+  </main>
+  <div id="reviewEditModal" style="display:none;">
+    <div style="background:white;padding:24px;border-radius:12px;width:90%;max-width:500px;">
+      <h3 style="margin-bottom:16px;">Редактировать отзыв</h3>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;margin-bottom:8px;font-weight:600;">Оценка:</label>
+        <div id="modalStars" style="display:flex;gap:4px;">
+          <span class="modal-star" data-v="1">★</span>
+          <span class="modal-star" data-v="2">★</span>
+          <span class="modal-star" data-v="3">★</span>
+          <span class="modal-star" data-v="4">★</span>
+          <span class="modal-star" data-v="5">★</span>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;margin-bottom:8px;font-weight:600;">Комментарий:</label>
+        <textarea id="modalReviewComment" rows="4" style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button id="modalCancel" class="btn btn--outline">Отмена</button>
+        <button id="modalSave" class="btn btn--primary">Сохранить</button>
+      </div>
     </div>
   </div>
+ </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const { createClient } = supabase;
-    window.supabaseClient = createClient(
-      'https://iadmoybwetsnoxgacuyp.supabase.co',
-      'sb_publishable_9K-L2NeKlkUNvGzqShCMsQ_cVvQV1bT'
-    );
-  </script>
-  <script type="module" src="admin.js"></script>
+<script type="module" src="js/admin.js"></script>
+
 </body>
 </html>
