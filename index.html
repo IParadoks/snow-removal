@@ -10,37 +10,59 @@
   <!-- Header -->
   <header class="header">
     <div class="container header__inner">
-      <a href="index.html" class="logo">❄️ СнегКазань</a>
-      <nav class="nav">
+      <a href="index.html" class="logo"><span class="logo-mark">❄</span><span>Снег<span class="logo-accent">Казань</span></span></a>
+      <nav class="nav" id="main-navigation" aria-label="Основная навигация">
         <a href="#services">Услуги</a>
         <a href="#order">Оставить заявку</a>
         <a href="profile.html">Кабинет</a>
-        <a href="tel:+79600877556" class="phone-btn">📞 +7 960 087-75-56</a>
+        <a href="tel:+79600877556" class="phone-btn"><span class="phone-icon">↗</span> +7 960 087-75-56</a>
       </nav>
-      <button class="burger" aria-label="Меню">☰</button>
+      <button class="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-navigation">☰</button>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
-    <div class="container">
-      <h1 class="hero__title">Уборка снега в&nbsp;Казани</h1>
-      <p class="hero__subtitle">Парковки, дворы, крыши&nbsp;— быстро, аккуратно, с&nbsp;гарантией результата</p>
-      <div class="hero__actions">
-        <a href="#order" class="btn btn--primary">Оставить заявку</a>
-        <a href="#services" class="btn btn--outline">Наши услуги</a>
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <div class="eyebrow"><span class="eyebrow__dot"></span> Зимняя уборка в Казани</div>
+        <h1 class="hero__title">Снег не должен <span>мешать</span> вашей работе</h1>
+        <p class="hero__subtitle">Убираем снег с парковок, дворов и крыш. Помогаем быстро вернуть территории порядок и безопасность.</p>
+        <div class="hero__actions">
+          <a href="#order" class="btn btn--primary">Заказать уборку <span>→</span></a>
+          <a href="#services" class="btn btn--outline">Посмотреть услуги</a>
+        </div>
+        <div class="hero__contacts">
+          <span>Позвоните нам</span>
+          <a href="tel:+79600877556">+7 960 087-75-56</a>
+          <span class="hero__contact-divider"></span>
+          <a href="https://t.me/ysernamee" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a>
+        </div>
       </div>
-      <div class="hero__contacts">
-        <span>📞 <a href="tel:+79600877556">+7 960 087-75-56</a></span>
-        <span>✈️ <a href="https://t.me/ysernamee" target="_blank">@ysernamee</a></span>
+      <div class="hero-art" aria-label="Зимняя уборка территории">
+        <div class="hero-art__sky"></div>
+        <div class="hero-art__sun"></div>
+        <div class="hero-art__mountain hero-art__mountain--back"></div>
+        <div class="hero-art__mountain hero-art__mountain--front"></div>
+        <div class="hero-art__road"></div>
+        <div class="hero-art__plow">❄</div>
+        <div class="hero-art__card"><span class="hero-art__card-icon">✓</span><span><strong>Чистая территория</strong><small>Готова к использованию</small></span></div>
+        <span class="hero-art__snow hero-art__snow--one">✳</span>
+        <span class="hero-art__snow hero-art__snow--two">✳</span>
+        <span class="hero-art__snow hero-art__snow--three">✳</span>
       </div>
+    </div>
+    <div class="container hero__bottom">
+      <span>Работаем с частными и коммерческими территориями</span>
+      <span class="hero__bottom-line"></span>
+      <span>Казань и ближайшие районы</span>
     </div>
   </section>
 
   <!-- Services -->
   <section id="services" class="section services">
     <div class="container">
-      <h2 class="section__title">Что мы убираем</h2>
+      <div class="section-heading"><span class="section-kicker">НАШИ УСЛУГИ</span><h2 class="section__title">Чистота там, где она нужна</h2><p class="section-lead">Подберём подходящий формат уборки под вашу территорию и объём работ.</p></div>
       <div class="cards">
         <div class="card">
           <div class="card__icon">🚗</div>
@@ -69,7 +91,7 @@
   <!-- Why us -->
   <section class="section why">
     <div class="container">
-      <h2 class="section__title">Почему выбирают нас</h2>
+      <div class="section-heading"><span class="section-kicker">НАШ ПОДХОД</span><h2 class="section__title">Работаем на результат</h2><p class="section-lead">Важны не обещания, а аккуратно выполненная работа и понятная коммуникация.</p></div>
       <div class="features">
         <div class="feature">
           <div class="feature__num">⚡</div>
@@ -95,10 +117,26 @@
     </div>
   </section>
 
+  <!-- Process -->
+  <section class="section process">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-kicker">ВСЁ ПРОСТО</span>
+        <h2 class="section__title">Как проходит заказ</h2>
+        <p class="section-lead">От первого сообщения до чистой территории — без лишних сложностей.</p>
+      </div>
+      <div class="process-grid">
+        <article class="process-step"><span class="process-step__number">01</span><h3>Оставляете заявку</h3><p>Укажите адрес, тип услуги и удобное время для связи.</p></article>
+        <article class="process-step"><span class="process-step__number">02</span><h3>Обсуждаем задачу</h3><p>Уточняем объём работ и согласовываем условия.</p></article>
+        <article class="process-step"><span class="process-step__number">03</span><h3>Выполняем уборку</h3><p>Проводим работы и возвращаем территории порядок.</p></article>
+      </div>
+    </div>
+  </section>
+
   <!-- Order form -->
   <section id="order" class="section order-section">
     <div class="container">
-      <h2 class="section__title">Оставить заявку</h2>
+      <div class="section-heading"><span class="section-kicker">СВЯЗАТЬСЯ С НАМИ</span><h2 class="section__title">Расскажите, что нужно убрать</h2><p class="section-lead">Оставьте контакты — обсудим задачу и подскажем дальнейшие шаги.</p></div>
       <form id="orderForm" class="order-form">
         <div class="form-row">
           <div class="form-group">
@@ -131,7 +169,7 @@
           <textarea id="details" rows="4" placeholder="Опишите объём работ, особые условия…"></textarea>
         </div>
         <button type="submit" class="btn btn--primary btn--large" id="submitBtn">Отправить заявку</button>
-        <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных</p>
+        <p class="form-note">Отправляя заявку, вы соглашаетесь на обработку персональных данных. Добавьте ссылку на политику конфиденциальности перед публикацией.</p>
       </form>
       <div id="orderSuccess" class="success-msg hidden">
         ✅ Заявка отправлена! Мы свяжемся с вами в ближайшее время.
@@ -148,7 +186,7 @@
       </div>
       <div>
         <p><a href="tel:+79600877556">+7 960 087-75-56</a></p>
-        <p><a href="https://t.me/ysernamee" target="_blank">Telegram: @ysernamee</a></p>
+        <p><a href="https://t.me/ysernamee" target="_blank" rel="noopener noreferrer">Telegram: @ysernamee</a></p>
       </div>
       <p class="copyright">© 2026 СнегКазань</p>
     </div>

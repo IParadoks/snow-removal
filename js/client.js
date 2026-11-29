@@ -36,7 +36,16 @@ let reviewsListener = null;
 // ── Init ────────────────────────────────────────────────────────────
 async function init() {
   // Mobile nav
-  document.querySelector('.burger')?.addEventListener('click', () => document.querySelector('.nav')?.classList.toggle('open'));
+  const menuButton = document.querySelector('.burger');
+const mainNav = document.querySelector('.nav');
+menuButton?.addEventListener('click', () => {
+  const isOpen = mainNav?.classList.toggle('open') ?? false;
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+});
+mainNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+  mainNav.classList.remove('open');
+  menuButton?.setAttribute('aria-expanded', 'false');
+}));
 
   // Tabs
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -58,6 +67,7 @@ async function init() {
   setupStars();
   setupReviewSubmit();
   await loadTickets();
+  await loadReviews();
   listenForTickets();
   listenForChatUpdates();
   listenForReviewUpdates();
@@ -74,8 +84,9 @@ function listenForTickets() {
       schema: 'public',
       table: 'tickets',
       filter: `client_id=eq.${userId}`
-    }, () => {
-      loadTickets();
+    }, async () => {
+      await loadTickets();
+      await loadReviews();
     })
     .subscribe();
 }
@@ -231,23 +242,34 @@ async function loadReviews() {
   const closedTickets = tickets.filter(t => t.status === 'closed');
   const notYetReviewed = closedTickets.filter(t => !alreadyReviewed.has(t.id));
 
-  if (data?.length) {
-    wrap.innerHTML = data.map(r => `
-      <div class="ticket-card" style="padding:20px;">
-        <div style="font-weight:700;margin-bottom:4px;">${SERVICE_LABELS[r.tickets?.service] || '?'} · ${escapeHtml(r.tickets?.address || '')}</div>
-        <div style="color:var(--amber);font-size:20px;margin-bottom:6px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-        <div style="color:var(--gray-600);font-size:14px;">${r.comment ? escapeHtml(r.comment) : '<em>Без комментария</em>'}</div>
-        <div style="font-size:12px;color:var(--gray-400);margin-top:6px;">${new Date(r.created_at).toLocaleString('ru-RU')}</div>
-        ${r.is_edited ? '<div style="font-size:12px;color:var(--amber);margin-top:2px;">✏️ Отзыв отредактирован</div>' : ''}
-      </div>
-    `).join('');
-  } else {
-    wrap.innerHTML = notYetReviewed.length
-      ? `<p style="margin-bottom:12px;color:var(--gray-600);">Выберите закрытую заявку для отзыва:</p>
+  const reviewedMarkup = (data || []).map(r => `
+    <div class="ticket-card" style="padding:20px;">
+      <div style="font-weight:700;margin-bottom:4px;">${SERVICE_LABELS[r.tickets?.service] || '?'} · ${escapeHtml(r.tickets?.address || '')}</div>
+      <div style="color:var(--amber);font-size:20px;margin-bottom:6px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+      <div style="color:var(--gray-600);font-size:14px;">${r.comment ? escapeHtml(r.comment) : '<em>Без комментария</em>'}</div>
+      <div style="font-size:12px;color:var(--gray-400);margin-top:6px;">${new Date(r.created_at).toLocaleString('ru-RU')}</div>
+      ${r.is_edited ? '<div style="font-size:12px;color:var(--amber);margin-top:2px;">✏️ Отзыв отредактирован</div>' : ''}
+    </div>
+  `).join('');
+
+  const selectMarkup = notYetReviewed.length
+    ? `<div class="ticket-card" style="padding:20px;margin-bottom:18px;">
+         <p style="margin-bottom:12px;color:var(--gray-600);font-weight:600;">Оставить отзыв о завершённой заявке</p>
          <select id="reviewTicketSelect" style="width:100%;padding:10px;border-radius:8px;border:1.5px solid var(--gray-200);font-size:15px;">
            ${notYetReviewed.map(t => `<option value="${t.id}">#${t.id?.slice(-6)} · ${SERVICE_LABELS[t.service]} · ${escapeHtml(t.address)}</option>`).join('')}
-         </select>`
-      : '<p style="text-align:center;color:var(--gray-400);">Нет доступных заявок для отзыва.</p>';
+         </select>
+       </div>`
+    : '<p style="text-align:center;color:var(--gray-400);padding:18px 0;">Нет заявок, доступных для нового отзыва.</p>';
+
+  wrap.innerHTML = (reviewedMarkup ? `<h3 style="margin:8px 0 14px;color:var(--blue-dark);">Ваши отзывы</h3>${reviewedMarkup}` : '') + selectMarkup;
+  selectedTicketId = notYetReviewed[0]?.id || null;
+  if (selectedTicketId) {
+    const firstTicket = notYetReviewed[0];
+    document.getElementById('reviewFormWrap').classList.remove('hidden');
+    document.getElementById('reviewTicketInfo').textContent =
+      `#${firstTicket.id?.slice(-6)} · ${SERVICE_LABELS[firstTicket.service]} · ${firstTicket.address}`;
+  } else {
+    document.getElementById('reviewFormWrap').classList.add('hidden');
   }
 
   document.getElementById('reviewTicketSelect')?.addEventListener('change', e => {

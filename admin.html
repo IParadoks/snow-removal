@@ -91,9 +91,20 @@
     .filter-bar select, .filter-bar input { padding: 8px 12px; border: 1.5px solid var(--gray-200); border-radius: 8px; font-size: 14px; font-family: inherit; }
 
     @media (max-width: 768px) {
-      .sidebar { display: none; }
-      .admin-main { padding: 16px; }
+      .admin-shell { flex-direction: column; }
+      .sidebar { display: flex; width: 100%; height: auto; min-height: 0; position: static; padding: 12px 16px; align-items: center; gap: 14px; }
+      .sidebar__brand { padding: 0; margin: 0; border: 0; white-space: nowrap; font-size: 15px; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+      .sidebar nav a { padding: 8px 10px; border-radius: 8px; white-space: nowrap; }
+      .sidebar__footer { margin: 0 0 0 auto; padding: 0; border: 0; white-space: nowrap; }
+      .sidebar__footer p { display: none; }
+      .admin-main { padding: 16px; width: 100%; }
       .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .sidebar { align-items: flex-start; flex-wrap: wrap; }
+      .sidebar__brand { width: 100%; }
+      .sidebar__footer { margin-left: auto; }
     }
 
     /* Modal */
@@ -116,10 +127,9 @@
 <!-- Gate screen -->
 <div id="gateScreen" class="gate-screen">
   <div class="gate-box">
-    <h2>🔒 Вход в админку</h2>
-    <p>Введите пароль для доступа к панели управления</p>
-    <input id="gatePassword" type="password" placeholder="Пароль" autocomplete="current-password">
-    <button id="gateSubmit" class="btn btn--primary btn--full">Войти</button>
+    <h2>🔒 Панель администратора</h2>
+    <p>Проверим права вашей учётной записи Supabase</p>
+    <button id="gateSubmit" class="btn btn--primary btn--full">Проверить доступ</button>
     <p id="gateError" class="gate-error" style="margin-top:12px;"></p>
     <a href="index.html" style="font-size:13px;color:var(--gray-400);">← На главную</a>
   </div>

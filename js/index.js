@@ -1,9 +1,16 @@
 import { sb, initAuth, escapeHtml } from './supabase.js';
 
 // Mobile nav
-document.querySelector('.burger')?.addEventListener('click', () => {
-  document.querySelector('.nav')?.classList.toggle('open');
+const menuButton = document.querySelector('.burger');
+const mainNav = document.querySelector('.nav');
+menuButton?.addEventListener('click', () => {
+  const isOpen = mainNav?.classList.toggle('open') ?? false;
+  menuButton.setAttribute('aria-expanded', String(isOpen));
 });
+mainNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+  mainNav.classList.remove('open');
+  menuButton?.setAttribute('aria-expanded', 'false');
+}));
 
 // Smooth scroll
 document.querySelectorAll('a[href^="#"]').forEach(a => {

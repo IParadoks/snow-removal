@@ -1,7 +1,5 @@
 import { sb, initAuth, escapeHtml } from './supabase.js';
 
-const ADMIN_PASSWORD = 'sneg2026'; // ← ЗАМЕНИТЬ ПАРОЛЬ
-
 let userId = null;
 let tickets = [];
 let reviews = [];
@@ -12,6 +10,7 @@ let adminReviewsChannel = null;
 let currentTicketId = null;
 let modalRating = 0;
 let modalSetupDone = false;
+let adminInitStarted = false;
 
 const SERVICE_LABELS = {
   parking: 'Уборка парковки',
@@ -23,30 +22,28 @@ const SERVICE_LABELS = {
 const STATUS_LABELS = { open: '🟢 Новая', 'in-progress': '🟡 В работе', closed: '🟢 Закрыта' };
 const STATUS_VALUES = { '🟢 Новая': 'open', '🟡 В работе': 'in-progress', '🟢 Закрыта': 'closed' };
 
-// ── Gate ────────────────────────────────────────────────────────────
-document.getElementById('gateSubmit').addEventListener('click', checkGate);
-document.getElementById('gatePassword').addEventListener('keydown', e => { if (e.key === 'Enter') checkGate(); });
-
-function checkGate() {
-  const pw = document.getElementById('gatePassword').value;
-  if (pw === ADMIN_PASSWORD) {
-    sessionStorage.setItem('admin_auth', '1');
-    showAdmin();
-  } else {
-    document.getElementById('gateError').textContent = 'Неверный пароль';
-  }
-}
+// ── Access gate ──────────────────────────────────────────────────────
+// The browser-side gate is only a UI step. Actual authorization is checked
+// against profiles.is_admin in Supabase; database RLS policies must protect
+// every table and operation independently.
+document.getElementById('gateSubmit').addEventListener('click', showAdmin);
 
 if (sessionStorage.getItem('admin_auth') === '1') showAdmin();
 
 // ── Init ────────────────────────────────────────────────────────────
 async function showAdmin() {
-  document.getElementById('gateScreen').classList.add('hidden');
-  document.getElementById('adminPanel').classList.remove('hidden');
+  if (adminInitStarted) return;
+  adminInitStarted = true;
+  const gateButton = document.getElementById('gateSubmit');
+  gateButton.disabled = true;
+  gateButton.textContent = 'Проверка доступа…';
 
   userId = await initAuth();
   if (!userId) {
-    alert('Не удалось подключиться к серверу');
+    document.getElementById('gateError').textContent = 'Не удалось подключиться к серверу. Обновите страницу.';
+    gateButton.disabled = false;
+    gateButton.textContent = 'Проверить доступ';
+    adminInitStarted = false;
     return;
   }
 
@@ -55,12 +52,19 @@ async function showAdmin() {
     .from('profiles').select('is_admin').eq('user_id', userId).single();
 
   if (error || !profile?.is_admin) {
-    document.getElementById('gateError').textContent = 'Доступ запрещён';
-    await sb.auth.signOut();
+    document.getElementById('gateError').textContent = 'Доступ запрещён. У этой учётной записи нет прав администратора.';
+    document.getElementById('gateScreen').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    gateButton.disabled = false;
+    gateButton.textContent = 'Проверить доступ';
     sessionStorage.removeItem('admin_auth');
+    adminInitStarted = false;
     return;
   }
 
+  document.getElementById('gateScreen').classList.add('hidden');
+  document.getElementById('adminPanel').classList.remove('hidden');
+  sessionStorage.setItem('admin_auth', '1');
   document.getElementById('adminUid').textContent = `ID: ${userId.slice(0, 8)}…`;
 
   // Sidebar nav
@@ -139,7 +143,7 @@ function listenRealtime() {
   if (adminReviewsChannel) sb.removeChannel(adminReviewsChannel);
   adminReviewsChannel = sb.channel('admin_reviews')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, () => {
-      loadReviews().then(renderReviews);
+      loadReviews().then(() => renderReviews(reviews));
     })
     .subscribe();
 }
@@ -221,11 +225,11 @@ function renderTickets(list) {
   list.forEach(t => refreshTicketMessages(t.id));
 }
 
-function toggleTicket(id) {
+window.toggleTicket = function(id) {
   document.getElementById(`atkt-${id}`)?.classList.toggle('open');
 }
 
-async function updateStatus(ticketId, newStatus) {
+window.updateStatus = async function(ticketId, newStatus) {
   const { error } = await sb.from('tickets').update({ status: newStatus, closed_at: newStatus === 'closed' ? new Date().toISOString() : null }).eq('id', ticketId);
   if (error) alert('Ошибка: ' + error.message);
   else {
@@ -309,7 +313,7 @@ function setupReviewEditModal() {
   modalStars.forEach(star => {
     star.addEventListener('click', () => {
       modalRating = parseInt(star.dataset.v);
-      modalStars.forEach(s => s.style.color = parseInt(s.dataset.v) <= modalRating ? '#f59e0b' : '#94a3b8';
+      modalStars.forEach(s => { s.style.color = parseInt(s.dataset.v) <= modalRating ? '#f59e0b' : '#94a3b8'; });
     });
   });
   
