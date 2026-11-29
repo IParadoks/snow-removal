@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b50"><title>Чат с менеджером — Уборка снега</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="chat-page">
+  <header class="chat-topbar"><a class="back-link" href="index.html" aria-label="На главную">‹</a><div><strong>Чат по заявке</strong><span id="chatSubtitle">Оформление обращения</span></div><a class="topbar-home" href="index.html">На главную</a></header>
+  <main class="chat-shell">
+    <section id="wizardPanel" class="wizard-panel">
+      <div class="chat-intro"><span class="chat-intro-icon">✳</span><h1>Давайте оформим заявку</h1><p>Ответьте на несколько вопросов. После отправки здесь откроется чат, в котором можно будет обсудить детали и прислать фотографии.</p></div>
+      <form id="requestWizard" class="wizard-form">
+        <fieldset><legend>1. Какая услуга нужна?</legend><div class="service-choices">
+          <label class="service-choice"><input type="radio" name="service" value="car" required><span class="choice-icon">🚘</span><span><b>Чистка машины от снега</b><small>Очистить автомобиль, стекла, кузов</small></span></label>
+          <label class="service-choice"><input type="radio" name="service" value="territory"><span class="choice-icon">❄</span><span><b>Уборка территории</b><small>Двор, парковка, проезд или крыша</small></span></label>
+        </div></fieldset>
+        <div class="wizard-field"><label for="contact">2. Телефон или Telegram</label><input id="contact" name="contact" required maxlength="120" placeholder="Например, +7 900… или @username"></div>
+        <div class="wizard-field"><label for="address">3. Адрес</label><input id="address" name="address" required maxlength="300" placeholder="Улица, дом, ориентир"></div>
+        <div class="wizard-field"><label for="preferredTime">4. Когда удобно?</label><input id="preferredTime" name="preferredTime" required maxlength="160" placeholder="Сегодня после 18:00, завтра утром…"></div>
+        <div class="wizard-field"><label for="details">5. Детали</label><textarea id="details" name="details" rows="3" maxlength="2000" placeholder="Марка и цвет машины, площадь, особенности подъезда и т. п."></textarea></div>
+        <button class="btn btn--primary btn--large" id="createTicketBtn" type="submit">Отправить заявку <span>→</span></button>
+        <p class="wizard-note">Нажимая кнопку, вы отправляете контактные данные для связи по заявке.</p>
+        <p class="form-error" id="wizardError" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="conversationPanel" class="conversation-panel hidden">
+      <div class="conversation-info"><div><span class="live-dot"></span><strong id="conversationTitle">Переписка по заявке</strong><small id="conversationStatus">Ожидает ответа</small></div><a href="profile.html" class="all-chats-link">Мои заявки</a></div>
+      <div id="messagesList" class="messages-list" aria-live="polite"><div class="chat-loading">Загружаем переписку…</div></div>
+      <div id="closedNotice" class="closed-notice hidden">Заказ завершён. Чат закрыт. Спасибо, что обратились к нам!</div>
+      <form id="messageForm" class="message-composer">
+        <label class="attach-button" for="imageInput" title="Прикрепить фото">＋</label><input id="imageInput" type="file" accept="image/*" capture="environment" hidden>
+        <textarea id="messageText" rows="1" maxlength="3000" placeholder="Написать сообщение…"></textarea>
+        <button type="submit" aria-label="Отправить сообщение" class="send-button">➤</button>
+      </form>
+      <div class="composer-hint">Можно прикрепить фотографию автомобиля или места уборки</div>
+      <section id="reviewAfterOrder" class="review-after-order hidden"><h3>Как вам наша работа?</h3><div id="chatStars" class="chat-stars"><button type="button" data-rating="1">★</button><button type="button" data-rating="2">★</button><button type="button" data-rating="3">★</button><button type="button" data-rating="4">★</button><button type="button" data-rating="5">★</button></div><textarea id="chatReviewText" rows="2" placeholder="Комментарий (необязательно)"></textarea><button id="sendChatReview" class="btn btn--primary" type="button">Оценить</button><p id="reviewResult"></p><a href="chat.html?new=1" class="new-request-link">Оставить новую заявку</a></section>
+    </section>
+  </main>
+  <script type="module" src="js/chat.js"></script>
+</body></html>

@@ -128,8 +128,12 @@
 <div id="gateScreen" class="gate-screen">
   <div class="gate-box">
     <h2>🔒 Панель администратора</h2>
-    <p>Проверим права вашей учётной записи Supabase</p>
-    <button id="gateSubmit" class="btn btn--primary btn--full">Проверить доступ</button>
+    <p>Войдите в учётную запись администратора</p>
+    <label for="adminEmail" style="display:block;text-align:left;margin:14px 0 6px;font-size:13px;">Email администратора</label>
+    <input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com" style="width:100%;margin-bottom:10px;">
+    <label for="adminPassword" style="display:block;text-align:left;margin:0 0 6px;font-size:13px;">Пароль</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Пароль" style="width:100%;margin-bottom:12px;">
+    <button id="gateSubmit" class="btn btn--primary btn--full">Войти</button>
     <p id="gateError" class="gate-error" style="margin-top:12px;"></p>
     <a href="index.html" style="font-size:13px;color:var(--gray-400);">← На главную</a>
   </div>
@@ -163,7 +167,8 @@
           <option value="">Все статусы</option>
           <option value="open">Новые</option>
           <option value="in-progress">В работе</option>
-          <option value="closed">Закрытые</option>
+          <option value="ordered">Услуга заказана</option>
+          <option value="completed">Выполнено</option>
         </select>
         <select id="filterService">
           <option value="">Все услуги</option>
@@ -171,6 +176,8 @@
           <option value="courtyard">Дворы</option>
           <option value="roof">Крыши</option>
           <option value="removal">Вывоз</option>
+          <option value="car">Чистка машины</option>
+          <option value="territory">Уборка территории</option>
         </select>
         <input type="text" id="filterSearch" placeholder="Поиск по адресу…">
       </div>

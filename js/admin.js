@@ -1,4 +1,4 @@
-import { sb, initAuth, escapeHtml } from './supabase.js';
+import { sb, escapeHtml } from './supabase.js';
 
 let userId = null;
 let tickets = [];
@@ -17,18 +17,20 @@ const SERVICE_LABELS = {
   courtyard: 'Уборка двора',
   roof: 'Очистка крыши',
   removal: 'Вывоз снега',
+  car: 'Чистка машины от снега',
+  territory: 'Уборка территории',
 };
 
-const STATUS_LABELS = { open: '🟢 Новая', 'in-progress': '🟡 В работе', closed: '🟢 Закрыта' };
-const STATUS_VALUES = { '🟢 Новая': 'open', '🟡 В работе': 'in-progress', '🟢 Закрыта': 'closed' };
+const STATUS_LABELS = { open: 'Новая', 'in-progress': 'В работе', ordered: 'Услуга заказана', completed: 'Выполнено', closed: 'Выполнено' };
 
 // ── Access gate ──────────────────────────────────────────────────────
 // The browser-side gate is only a UI step. Actual authorization is checked
 // against profiles.is_admin in Supabase; database RLS policies must protect
 // every table and operation independently.
 document.getElementById('gateSubmit').addEventListener('click', showAdmin);
+document.getElementById('adminPassword')?.addEventListener('keydown', e => { if (e.key === 'Enter') showAdmin(); });
 
-if (sessionStorage.getItem('admin_auth') === '1') showAdmin();
+// Администратор входит явно через Supabase Auth; флаг в sessionStorage не заменяет проверку роли.
 
 // ── Init ────────────────────────────────────────────────────────────
 async function showAdmin() {
@@ -38,11 +40,18 @@ async function showAdmin() {
   gateButton.disabled = true;
   gateButton.textContent = 'Проверка доступа…';
 
-  userId = await initAuth();
-  if (!userId) {
-    document.getElementById('gateError').textContent = 'Не удалось подключиться к серверу. Обновите страницу.';
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  if (!email || !password) {
+    document.getElementById('gateError').textContent = 'Введите email и пароль администратора.';
+    gateButton.disabled = false; gateButton.textContent = 'Войти'; adminInitStarted = false; return;
+  }
+  const { data: authData, error: authError } = await sb.auth.signInWithPassword({ email, password });
+  userId = authData?.user?.id || null;
+  if (!userId || authError) {
+    document.getElementById('gateError').textContent = authError?.message || 'Не удалось войти. Проверьте email и пароль.';
     gateButton.disabled = false;
-    gateButton.textContent = 'Проверить доступ';
+    gateButton.textContent = 'Войти';
     adminInitStarted = false;
     return;
   }
@@ -56,7 +65,7 @@ async function showAdmin() {
     document.getElementById('gateScreen').classList.remove('hidden');
     document.getElementById('adminPanel').classList.add('hidden');
     gateButton.disabled = false;
-    gateButton.textContent = 'Проверить доступ';
+    gateButton.textContent = 'Войти';
     sessionStorage.removeItem('admin_auth');
     adminInitStarted = false;
     return;
@@ -109,7 +118,7 @@ async function loadAll() {
 
 async function loadTickets() {
   const { data } = await sb.from('tickets').select('*').order('created_at', { ascending: false });
-  tickets = data || [];
+  tickets = (data || []).map(t => ({ ...t, status: t.status === 'closed' ? 'completed' : t.status }));
 }
 
 async function loadReviews() {
@@ -152,7 +161,7 @@ function listenRealtime() {
 function renderStats() {
   const open = tickets.filter(t => t.status === 'open').length;
   const prog = tickets.filter(t => t.status === 'in-progress').length;
-  const closed = tickets.filter(t => t.status === 'closed').length;
+  const closed = tickets.filter(t => ['completed','closed'].includes(t.status)).length;
   document.getElementById('statsRow').innerHTML = [
     { num: tickets.length, label: 'Всего заявок' },
     { num: open, label: 'Новых' },
@@ -175,7 +184,7 @@ function applyFilters() {
   let filtered = tickets.filter(t => {
     if (status && t.status !== status) return false;
     if (service && t.service !== service) return false;
-    if (search && !t.address.toLowerCase().includes(search) && !(t.contact||'').toLowerCase().includes(search)) return false;
+    if (search && !(t.address||'').toLowerCase().includes(search) && !(t.contact||'').toLowerCase().includes(search)) return false;
     return true;
   });
   renderTickets(filtered);
@@ -197,7 +206,7 @@ function renderTickets(list) {
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <select class="status-select" onclick="event.stopPropagation()" onchange="updateStatus('${t.id}', this.value)">
-            ${['open','in-progress','closed'].map(s => `<option value="${s}" ${t.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
+            ${['open','in-progress','ordered','completed'].map(s => `<option value="${s}" ${t.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
           </select>
           <span class="chevron">▼</span>
         </div>
@@ -230,13 +239,16 @@ window.toggleTicket = function(id) {
 }
 
 window.updateStatus = async function(ticketId, newStatus) {
-  const { error } = await sb.from('tickets').update({ status: newStatus, closed_at: newStatus === 'closed' ? new Date().toISOString() : null }).eq('id', ticketId);
-  if (error) alert('Ошибка: ' + error.message);
-  else {
-    const t = tickets.find(x => x.id === ticketId);
-    if (t) t.status = newStatus;
-    renderStats();
+  const { error } = await sb.from('tickets').update({ status: newStatus, closed_at: ['completed','closed'].includes(newStatus) ? new Date().toISOString() : null }).eq('id', ticketId);
+  if (error) { alert('Ошибка: ' + error.message); return; }
+  const t = tickets.find(x => x.id === ticketId);
+  if (t) t.status = newStatus;
+  const systemText = ({open:'Статус заявки изменён: заявка отправлена.', 'in-progress':'Мы начали обсуждать детали вашей заявки.', ordered:'Услуга заказана. Детали и время согласованы.', completed:'Работы выполнены. Чат закрыт. Вы можете оставить оценку.'})[newStatus];
+  if (systemText) {
+    const { error: msgError } = await sb.from('messages').insert({ ticket_id: ticketId, sender_id: userId, sender_role: 'system', message_type: 'system', text: systemText });
+    if (msgError) console.error('Не удалось добавить системное сообщение', msgError);
   }
+  renderStats(); renderTickets(tickets);
 }
 
 async function refreshTicketMessages(ticketId) {
@@ -247,10 +259,17 @@ async function refreshTicketMessages(ticketId) {
     el.innerHTML = '<div style="text-align:center;color:var(--gray-400);font-size:13px;padding:12px;">Нет сообщений</div>';
     return;
   }
-  el.innerHTML = data.map(m => `
+  const rows = await Promise.all((data || []).map(async m => {
+    if (m.image_url && !/^https?:\/\//i.test(m.image_url)) {
+      const { data: signed } = await sb.storage.from('chat-attachments').createSignedUrl(m.image_url, 3600);
+      return { ...m, signed_image_url: signed?.signedUrl || '' };
+    }
+    return { ...m, signed_image_url: m.image_url || '' };
+  }));
+  el.innerHTML = rows.map(m => `
     <div class="msg ${m.sender_role === 'admin' ? 'msg--admin' : 'msg--client'}">
-      ${escapeHtml(m.text)}
-      <div class="msg-meta">${timeAgo(m.created_at)} · ${m.sender_role === 'admin' ? 'админ' : 'клиент'}</div>
+      ${m.message_type === 'system' || m.sender_role === 'system' ? `<div class="system-message">${escapeHtml(m.text)}</div>` : `${m.text ? escapeHtml(m.text) : ''}${m.signed_image_url ? `<a href="${escapeHtml(m.signed_image_url)}" target="_blank"><img src="${escapeHtml(m.signed_image_url)}" alt="Фото клиента" style="display:block;max-width:220px;border-radius:10px;margin-top:6px;"></a>` : ''}`}
+      <div class="msg-meta">${timeAgo(m.created_at)} · ${m.sender_role === 'admin' ? 'админ' : m.sender_role === 'system' ? 'система' : 'клиент'}</div>
     </div>
   `).join('');
   el.scrollTop = el.scrollHeight;
