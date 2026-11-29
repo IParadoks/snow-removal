@@ -7,28 +7,65 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
+  <header class="site-header">
     <h1>🛠 Админ-панель</h1>
+    <p>Управление заявками и отзывами</p>
+    <a href="index.html" class="admin-link">← Вернуться на сайт</a>
+  </header>
 
+  <div class="container">
+    <!-- Статистика -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-open">—</div>
+        <div class="stat-label">Открытых</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-closed">—</div>
+        <div class="stat-label">Закрытых</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-reviews">—</div>
+        <div class="stat-label">Отзывов</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-rating">—</div>
+        <div class="stat-label">Средняя оценка</div>
+      </div>
+    </div>
+
+    <!-- Фильтры -->
     <div class="card">
-      <h2>Все заявки</h2>
+      <h2>📋 Все заявки</h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">Все</button>
+        <button class="filter-btn" data-filter="open">Открытые</button>
+        <button class="filter-btn" data-filter="in-progress">В работе</button>
+        <button class="filter-btn" data-filter="closed">Закрытые</button>
+      </div>
       <ul class="ticket-list" id="admin-ticket-list"></ul>
     </div>
 
+    <!-- Чат с клиентом -->
     <div class="card" id="admin-chat-section" style="display:none;">
+      <button class="back-btn" id="admin-back-btn">← К списку заявок</button>
       <h2 id="admin-ticket-title"></h2>
       <p id="admin-ticket-info"></p>
-      <button id="close-ticket-btn" class="danger">Закрыть заявку</button>
+      <button id="start-ticket-btn" class="secondary" style="display:none;">▶ Начать работу</button>
+      <button id="close-ticket-btn" class="danger">✓ Закрыть заявку</button>
 
-      <div class="chat-box" id="admin-chat-box"></div>
+      <div class="chat-box" id="admin-chat-box">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
       <form id="admin-chat-form">
-        <input type="text" id="admin-chat-input" placeholder="Ответить клиенту..." autocomplete="off" required>
-        <button type="submit">Отправить</button>
+        <input type="text" id="admin-chat-input" placeholder="Ответить клиенту…" autocomplete="off" required>
+        <button type="submit">Отправить ответ</button>
       </form>
     </div>
 
+    <!-- Отзывы -->
     <div class="card">
-      <h2>Все отзывы</h2>
+      <h2>⭐ Отзывы клиентов</h2>
       <div id="all-reviews"></div>
     </div>
   </div>

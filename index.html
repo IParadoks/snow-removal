@@ -3,44 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Уборка снега — заявка</title>
+  <title>Уборка снега — оставить заявку</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
+  <header class="site-header">
     <h1>❄️ Уборка снега</h1>
+    <p>Быстро и качественно. Оставляйте заявку — мы свяжемся с вами.</p>
+    <a href="admin.html" class="admin-link">⚙ Панель администратора</a>
+  </header>
 
-    <!-- Форма создания тикета -->
+  <div class="container">
+    <!-- Создание заявки -->
     <div class="card" id="create-ticket-section">
-      <h2>Новая заявка</h2>
+      <h2>📝 Новая заявка</h2>
       <form id="ticket-form">
-        <input type="text" id="service" placeholder="Что нужно убрать? (машина, территория)" required>
+        <input type="text" id="service" placeholder="Что нужно убрать? (машина, территория, крыша…)" required>
         <input type="text" id="address" placeholder="Адрес" required>
-        <textarea id="details" placeholder="Детали (марка машины, площадь участка и т.п.)" rows="3"></textarea>
-        <button type="submit">Создать заявку</button>
+        <textarea id="details" placeholder="Детали: марка машины, площадь участка, особые пожелания…" rows="3"></textarea>
+        <button type="submit">Отправить заявку ✉</button>
       </form>
     </div>
 
-    <!-- Список тикетов -->
+    <!-- Список заявок клиента -->
     <div class="card" id="ticket-list-section" style="display:none;">
-      <h2>Мои заявки</h2>
+      <h2>📋 Мои заявки</h2>
       <ul class="ticket-list" id="ticket-list"></ul>
+      <button class="secondary back-btn" id="back-to-create" style="display:none;">← Вернуться к созданию</button>
     </div>
 
-    <!-- Чат и отзыв -->
+    <!-- Детали заявки + чат + отзыв -->
     <div class="card" id="ticket-detail-section" style="display:none;">
+      <button class="back-btn" id="back-to-list">← К списку заявок</button>
       <h2 id="ticket-title">Заявка</h2>
       <p id="ticket-status"></p>
 
-      <div class="chat-box" id="chat-box"></div>
+      <div class="chat-box" id="chat-box">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
       <form id="chat-form">
-        <input type="text" id="chat-input" placeholder="Написать сообщение..." autocomplete="off" required>
+        <input type="text" id="chat-input" placeholder="Написать сообщение…" autocomplete="off" required>
         <button type="submit">Отправить</button>
       </form>
 
-      <!-- Блок отзыва (появляется после закрытия) -->
+      <!-- Блок отзыва -->
       <div id="review-section" style="display:none;">
-        <h2>Оцените работу</h2>
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid #e8eaed;">
+        <h2>⭐ Оцените нашу работу</h2>
         <div class="stars" id="star-rating">
           <span class="star" data-value="1">★</span>
           <span class="star" data-value="2">★</span>
@@ -48,17 +57,14 @@
           <span class="star" data-value="4">★</span>
           <span class="star" data-value="5">★</span>
         </div>
-        <textarea id="review-comment" placeholder="Комментарий (необязательно)" rows="2"></textarea>
+        <textarea id="review-comment" placeholder="Комментарий (необязательно)…" rows="2"></textarea>
         <button id="submit-review" disabled>Отправить отзыв</button>
-        <p id="review-done" style="display:none; color:#188038;">Спасибо! Ваш отзыв учтён.</p>
+        <p id="review-done" style="display:none; color:#137333; font-weight:600; margin-top:8px;">✅ Спасибо! Ваш отзыв учтён.</p>
       </div>
     </div>
   </div>
 
-  <!-- Подключаем библиотеку Supabase (UMD-сборка) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Создаём клиент и сохраняем в глобальную переменную -->
   <script>
     const { createClient } = supabase;
     window.supabaseClient = createClient(
@@ -66,8 +72,6 @@
       'sb_publishable_9K-L2NeKlkUNvGzqShCMsQ_cVvQV1bT'
     );
   </script>
-
-  <!-- Основной скрипт -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
