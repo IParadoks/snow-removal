@@ -1,11 +1,3 @@
-<!-- Подключаем саму библиотеку Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- Создаём клиент и сохраняем его в глобальную переменную -->
-<script>
-  const { createClient } = supabase;
-  window.supabaseClient = createClient('ВАШ_PROJECT_URL', 'ВАШ_ANON_KEY');
-</script>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -63,7 +55,19 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (v9, модульный) -->
+  <!-- Подключаем библиотеку Supabase (UMD-сборка) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Создаём клиент и сохраняем в глобальную переменную -->
+  <script>
+    const { createClient } = supabase;
+    window.supabaseClient = createClient(
+      'ВАШ_PROJECT_URL',
+      'ВАШ_ANON_KEY'
+    );
+  </script>
+
+  <!-- Основной скрипт -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
