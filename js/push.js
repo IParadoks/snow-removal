@@ -2,7 +2,7 @@ import { sb } from './supabase.js';
 
 // После генерации VAPID-ключей вставьте сюда VAPID PUBLIC KEY.
 // Приватный ключ хранится ТОЛЬКО в Supabase Edge Function Secrets.
-const VAPID_PUBLIC_KEY = 'PASTE_VAPID_PUBLIC_KEY_HERE';
+const VAPID_PUBLIC_KEY = 'BJeclqr2rvPCN-mmjA2bIcPJXc54iJVvXkU8EBdPCiDZP0TCza9FYg3Mcv1I-h1-pSwUUNShie1HMeSzI4Duf-4';
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);

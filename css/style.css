@@ -325,3 +325,15 @@ input:focus,select:focus,textarea:focus { border-color:#1d91c2; box-shadow:0 0 0
 .admin-attach{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#edf5f9;color:#277da5;font-size:23px;cursor:pointer;flex:0 0 34px}
 .chat-input-row input{min-width:0}
 @media(max-width:520px){.conversation-info{align-items:flex-start;gap:10px;flex-direction:column}.conversation-actions{width:100%;justify-content:space-between}}
+
+
+/* Дополнительный переход к истории обращений на главной странице */
+.main-account-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: rgba(255,255,255,.82);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.main-account-link:hover { color: #fff; }

@@ -1,4 +1,38 @@
-import { sb } from './supabase.js';
+import { sb, initAuth } from './supabase.js';
+
+
+// Возвращаем клиента к его последней незакрытой заявке.
+// home=1 позволяет открыть главную вручную, не попадая в цикл редиректов.
+async function setupMainAction() {
+  const cta = document.getElementById('mainCta');
+  if (!cta) return;
+  const params = new URLSearchParams(location.search);
+  try {
+    const userId = await initAuth();
+    if (!userId) return;
+    const { data, error } = await sb.from('tickets')
+      .select('id,status,created_at')
+      .eq('client_id', userId)
+      .in('status', ['open', 'in-progress', 'ordered'])
+      .order('created_at', { ascending: false })
+      .limit(1);
+    if (error) { console.warn('[tickets] Не удалось проверить активные заявки:', error); return; }
+    const activeTicket = data?.[0];
+    if (!activeTicket) return;
+
+    const chatUrl = `chat.html?ticket=${encodeURIComponent(activeTicket.id)}`;
+    cta.href = chatUrl;
+    cta.innerHTML = 'Перейти к последней беседе <span aria-hidden="true">↗</span>';
+    cta.setAttribute('aria-label', 'Перейти к последней незакрытой беседе');
+
+    // Автоматически возвращаем в незавершённый чат при обычном входе на сайт.
+    // При переходе из чата на главную используется home=1: остаёмся на главной.
+    if (params.get('home') !== '1') location.replace(chatUrl);
+  } catch (error) {
+    // Не блокируем оформление новой заявки, если проверка активного чата не удалась.
+    console.warn('[tickets] Не удалось восстановить последнюю беседу:', error);
+  }
+}
 
 const carousel = document.getElementById('reviewsCarousel');
 const ratingNumber = document.getElementById('ratingNumber');
@@ -55,6 +89,7 @@ async function loadReviews() {
   renderReviews(data);
 }
 loadReviews();
+setupMainAction();
 sb.channel('public-reviews').on('postgres_changes',{event:'*',schema:'public',table:'reviews'},loadReviews).subscribe();
 
 // Скрытый вход: пять быстрых нажатий на маленькую точку в футере.
