@@ -79,7 +79,14 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (ticketError || !ticket) {
-      return response({ error: "Ticket not found" }, 404);
+  console.error("Ticket lookup failed:", ticketError);
+
+  return response({
+      error: "Ticket lookup failed",
+      details: ticketError?.message,
+      code: ticketError?.code,
+      ticket_id: ticket_id
+      }, 404);
     }
 
     // 5. Получаем сообщение
