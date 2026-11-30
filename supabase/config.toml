@@ -1,4 +1,4 @@
 project_id = "iadmoybwetsnoxgacuyp"
 
 [functions.send-chat-push]
-verify_jwt = true
+verify_jwt = false
