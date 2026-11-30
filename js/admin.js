@@ -1,4 +1,5 @@
 import { sb, escapeHtml, initAuth } from './supabase.js';
+import { enablePush, notifyTicket } from './push.js';
 
 let userId = null;
 let tickets = [];
@@ -91,6 +92,13 @@ async function showAdmin() {
   document.getElementById('adminPanel').classList.remove('hidden');
   sessionStorage.setItem('admin_auth', '1');
   document.getElementById('adminUid').textContent = `ID: ${userId.slice(0, 8)}…`;
+
+  document.getElementById('adminEnableNotifications').addEventListener('click', async () => {
+    const btn = document.getElementById('adminEnableNotifications'); btn.disabled = true;
+    try { await enablePush({ role: 'admin', ticketId: null }); btn.textContent = '✓ Уведомления включены'; }
+    catch (error) { alert(error.message || 'Не удалось включить уведомления.'); }
+    finally { btn.disabled = false; }
+  });
 
   // Sidebar nav
   document.querySelectorAll('.sidebar nav a').forEach(a => {
@@ -238,6 +246,7 @@ function renderTickets(list) {
           <div style="text-align:center;color:var(--gray-400);font-size:13px;padding:12px;">Загрузка…</div>
         </div>
         <div class="chat-input-row">
+          <label class="admin-attach" for="afile-${t.id}" title="Прикрепить фото">＋</label><input id="afile-${t.id}" type="file" accept="image/*" hidden onchange="window.adminSendImage('${t.id}', this)">
           <input id="ainput-${t.id}" type="text" placeholder="Ответить от имени администратора…" maxlength="1000"
                  onkeydown="if(event.key==='Enter')window.adminSendMsg('${t.id}')">
           <button class="btn btn--primary btn--small" onclick="window.adminSendMsg('${t.id}')">➤</button>
@@ -261,8 +270,8 @@ window.updateStatus = async function(ticketId, newStatus) {
   if (t) t.status = newStatus;
   const systemText = ({open:'Статус заявки изменён: заявка отправлена.', 'in-progress':'Мы начали обсуждать детали вашей заявки.', ordered:'Услуга заказана. Детали и время согласованы.', completed:'Работы выполнены. Чат закрыт. Вы можете оставить оценку.'})[newStatus];
   if (systemText) {
-    const { error: msgError } = await sb.from('messages').insert({ ticket_id: ticketId, sender_id: userId, sender_role: 'system', message_type: 'system', text: systemText });
-    if (msgError) console.error('Не удалось добавить системное сообщение', msgError);
+    const { data: statusMsg, error: msgError } = await sb.from('messages').insert({ ticket_id: ticketId, sender_id: userId, sender_role: 'system', message_type: 'system', text: systemText }).select().single();
+    if (msgError) console.error('Не удалось добавить системное сообщение', msgError); else notifyTicket(ticketId, statusMsg.id);
   }
   renderStats(); renderTickets(tickets);
 }
@@ -284,7 +293,7 @@ async function refreshTicketMessages(ticketId) {
   }));
   el.innerHTML = rows.map(m => `
     <div class="msg ${m.sender_role === 'admin' ? 'msg--admin' : 'msg--client'}">
-      ${m.message_type === 'system' || m.sender_role === 'system' ? `<div class="system-message">${escapeHtml(m.text)}</div>` : `${m.text ? escapeHtml(m.text) : ''}${m.signed_image_url ? `<a href="${escapeHtml(m.signed_image_url)}" target="_blank"><img src="${escapeHtml(m.signed_image_url)}" alt="Фото клиента" style="display:block;max-width:220px;border-radius:10px;margin-top:6px;"></a>` : ''}`}
+      ${m.message_type === 'system' || m.sender_role === 'system' ? `<div class="system-message">${escapeHtml(m.text)}</div>` : `${m.text ? escapeHtml(m.text) : ''}${m.signed_image_url ? `<a href="${escapeHtml(m.signed_image_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.signed_image_url)}" alt="Фото из чата" style="display:block;max-width:220px;border-radius:10px;margin-top:6px;"></a>` : ''}`}
       <div class="msg-meta">${timeAgo(m.created_at)} · ${m.sender_role === 'admin' ? 'админ' : m.sender_role === 'system' ? 'система' : 'клиент'}</div>
     </div>
   `).join('');
@@ -296,10 +305,24 @@ window.adminSendMsg = async function(ticketId) {
   if (!input) return;
   const text = input.value.trim();
   if (!text) return;
-  const { error } = await sb.from('messages').insert({ ticket_id: ticketId, sender_id: userId, sender_role: 'admin', text });
+  const { data, error } = await sb.from('messages').insert({ ticket_id: ticketId, sender_id: userId, sender_role: 'admin', text }).select().single();
   if (error) { alert('Ошибка: ' + error.message); return; }
   input.value = '';
   await refreshTicketMessages(ticketId);
+  notifyTicket(ticketId, data.id);
+};
+
+window.adminSendImage = async function(ticketId, input) {
+  const file = input?.files?.[0]; if (!file) return;
+  if (!file.type.startsWith('image/')) { alert('Можно отправить только изображение.'); input.value=''; return; }
+  if (file.size > 8 * 1024 * 1024) { alert('Размер изображения не должен превышать 8 МБ.'); input.value=''; return; }
+  const path = `${ticketId}/admin/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, '_')}`;
+  const { error: uploadError } = await sb.storage.from('chat-attachments').upload(path, file, { contentType: file.type, upsert: false });
+  if (uploadError) { alert('Не удалось загрузить фото: ' + uploadError.message); input.value=''; return; }
+  const { data, error } = await sb.from('messages').insert({ ticket_id: ticketId, sender_id: userId, sender_role: 'admin', text: '', image_url: path, message_type: 'image' }).select().single();
+  if (error) alert('Фото загружено, но сообщение не сохранилось: ' + error.message);
+  else { await refreshTicketMessages(ticketId); notifyTicket(ticketId, data.id); }
+  input.value='';
 };
 
 // ── Reviews ─────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b50"><title>Чат с менеджером — Уборка снега</title><link rel="stylesheet" href="css/style.css"></head>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b50"><title>Чат с менеджером — Уборка снега</title><link rel="stylesheet" href="css/style.css"><link rel="manifest" href="manifest.webmanifest"></head>
 <body class="chat-page">
   <header class="chat-topbar"><a class="back-link" href="index.html" aria-label="На главную">‹</a><div><strong>Чат по заявке</strong><span id="chatSubtitle">Оформление обращения</span></div><a class="topbar-home" href="index.html">На главную</a></header>
   <main class="chat-shell">
@@ -21,7 +21,7 @@
     </section>
 
     <section id="conversationPanel" class="conversation-panel hidden">
-      <div class="conversation-info"><div><span class="live-dot"></span><strong id="conversationTitle">Переписка по заявке</strong><small id="conversationStatus">Ожидает ответа</small></div><a href="profile.html" class="all-chats-link">Мои заявки</a></div>
+      <div class="conversation-info"><div><span class="live-dot"></span><strong id="conversationTitle">Переписка по заявке</strong><small id="conversationStatus">Ожидает ответа</small></div><div class="conversation-actions"><button id="enableNotificationsBtn" class="notifications-button" type="button">🔔 Включить уведомления</button><a href="profile.html" class="all-chats-link">Мои заявки</a></div></div>
       <div id="messagesList" class="messages-list" aria-live="polite"><div class="chat-loading">Загружаем переписку…</div></div>
       <div id="closedNotice" class="closed-notice hidden">Заказ завершён. Чат закрыт. Спасибо, что обратились к нам!</div>
       <form id="messageForm" class="message-composer">

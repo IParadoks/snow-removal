@@ -316,3 +316,12 @@ input:focus,select:focus,textarea:focus { border-color:#1d91c2; box-shadow:0 0 0
 
 @media(max-width:760px){.hero--minimal{padding:35px 22px 65px}.hero--minimal h1{font-size:clamp(40px,10vw,62px)}.reviews-section{padding:60px 14px 65px}.review-carousel-wrap{padding:0 34px}.review-card{flex-basis:min(82vw,350px);min-width:0}.landing-footer{flex-wrap:wrap;justify-content:center;text-align:center;padding:22px 16px}.footer-contact{width:100%;justify-content:center}.chat-topbar,.account-topbar{height:66px;padding:0 15px}.chat-shell{margin:15px auto;padding:0 10px 30px}.wizard-panel,.conversation-panel{border-radius:17px}.chat-intro{padding:23px 21px 19px}.chat-intro h1{font-size:22px}.wizard-form{padding:22px 20px 25px}.service-choices{grid-template-columns:1fr}.messages-list{height:55vh;min-height:260px;padding:16px 12px}.message-bubble{max-width:88%}.account-main{padding:34px 14px 55px}.account-ticket{gap:9px;padding:13px 11px}.ticket-status{font-size:9px;padding:5px 7px}.topbar-home{font-size:11px}}
 @media(max-width:420px){.account-ticket{flex-wrap:wrap}.account-ticket-main{flex-basis:calc(100% - 60px)}.ticket-status{margin-left:52px}.ticket-chevron{margin-left:auto}.chat-topbar .topbar-home,.account-topbar .topbar-home{display:none}.hero-overline{letter-spacing:2px}.rating-summary{gap:8px}.rating-stars{font-size:18px}}
+
+
+/* Chat notification controls and administrator photo attachment */
+.conversation-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.notifications-button{border:1px solid #dce8ef;background:#f4f9fc;color:#276b8d;border-radius:9px;padding:8px 11px;font:600 11px inherit;cursor:pointer;white-space:nowrap}
+.notifications-button:disabled{opacity:.6;cursor:wait}
+.admin-attach{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#edf5f9;color:#277da5;font-size:23px;cursor:pointer;flex:0 0 34px}
+.chat-input-row input{min-width:0}
+@media(max-width:520px){.conversation-info{align-items:flex-start;gap:10px;flex-direction:column}.conversation-actions{width:100%;justify-content:space-between}}

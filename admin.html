@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Админка — СнегКазань</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css"><link rel="manifest" href="manifest.webmanifest">
   <style>
     body { background: #f8fafc; }
 
@@ -156,7 +156,7 @@
   <main class="admin-main">
     <div class="admin-topbar">
       <h1 id="viewTitle">Заявки</h1>
-      <span id="liveIndicator" style="font-size:13px;color:var(--green);">● Онлайн</span>
+      <div style="display:flex;align-items:center;gap:12px;"><button id="adminEnableNotifications" class="notifications-button" type="button">🔔 Уведомления</button><span id="liveIndicator" style="font-size:13px;color:var(--green);">● Онлайн</span></div>
     </div>
 
     <!-- Tickets view -->
